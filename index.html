@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz: Educação Digital - 1ª Avaliação</title>
+    <style>
+        :root {
+            --primary: #1e40af;
+            --secondary: #0ea5e9;
+            --success: #16a34a;
+            --danger: #dc2626;
+            --light: #f1f5f9;
+            --dark: #1e293b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #f1f5f9 0%, #e0f2fe 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .container {
+            background: white;
+            width: 100%;
+            max-width: 700px;
+            border-radius: 12px;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e40af 0%, #0ea5e9 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 2rem;
+        }
+
+        /* Identification Form */
+        .identification-form {
+            display: none;
+        }
+
+        .identification-form.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-size: 0.95rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
+        }
+
+        .form-group input.error {
+            border-color: var(--danger);
+            background-color: #fee2e2;
+        }
+
+        .error-message {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-top: 0.25rem;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .info-box {
+            background-color: #dbeafe;
+            border-left: 4px solid var(--primary);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #1e3a8a;
+        }
+
+        /* Quiz Screen */
+        .quiz-screen {
+            display: none;
+        }
+
+        .quiz-screen.active {
+            display: block;
+        }
+
+        .student-info {
+            background-color: var(--light);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            color: #475569;
+        }
+
+        .progress-container {
+            width: 100%;
+            background-color: #e2e8f0;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            height: 8px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #0ea5e9 0%, #06b6d4 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .question-info {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--secondary);
+            font-size: 0.9rem;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            color: var(--dark);
+            line-height: 1.5;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .option {
+            padding: 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: white;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--secondary);
+            background-color: #f0f9ff;
+        }
+
+        .option.selected {
+            border-color: var(--secondary);
+            background-color: #e0f2fe;
+        }
+
+        .option.correct {
+            background-color: #dcfce7;
+            border-color: var(--success);
+            color: #166534;
+        }
+
+        .option.wrong {
+            background-color: #fee2e2;
+            border-color: var(--danger);
+            color: #991b1b;
+        }
+
+        .option.disabled {
+            cursor: not-allowed;
+        }
+
+        .option-letter {
+            font-weight: 700;
+            color: #64748b;
+            min-width: 1.5rem;
+            margin-top: 0.1rem;
+        }
+
+        .option-text {
+            flex: 1;
+            text-align: left;
+        }
+
+        .option-icon {
+            width: 1.25rem;
+            height: 1.25rem;
+            margin-left: auto;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+        }
+
+        .feedback {
+            margin-bottom: 1.5rem;
+            padding: 1rem;
+            border-radius: 8px;
+            display: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background-color: #dcfce7;
+            border: 1px solid var(--success);
+            color: #166534;
+        }
+
+        .feedback.incorrect {
+            background-color: #fee2e2;
+            border: 1px solid var(--danger);
+            color: #991b1b;
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        button {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--secondary);
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #0284c7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(14, 165, 233, 0.3);
+        }
+
+        button:disabled {
+            background-color: #cbd5e1;
+            cursor: not-allowed;
+        }
+
+        button.secondary {
+            background-color: #64748b;
+        }
+
+        button.secondary:hover:not(:disabled) {
+            background-color: #475569;
+        }
+
+        /* Result Screen */
+        .result-screen {
+            display: none;
+            text-align: center;
+        }
+
+        .result-screen.active {
+            display: block;
+        }
+
+        .score-circle {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 1.5rem auto;
+            font-size: 2rem;
+            font-weight: 700;
+            box-shadow: 0 10px 25px rgba(14, 165, 233, 0.3);
+        }
+
+        .score-label {
+            font-size: 0.9rem;
+            font-weight: normal;
+            opacity: 0.95;
+        }
+
+        .result-message {
+            font-size: 1.1rem;
+            margin: 1.5rem 0;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+
+        .result-percentage {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+
+        .result-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .result-buttons button {
+            flex: 1;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0;
+                align-items: flex-start;
+            }
+
+            .container {
+                border-radius: 0;
+                min-height: 100vh;
+                box-shadow: none;
+            }
+
+            .header {
+                padding: 1.5rem 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.5rem;
+            }
+
+            .content {
+                padding: 1.5rem 1rem;
+            }
+
+            .question-text {
+                font-size: 1.05rem;
+            }
+
+            .score-circle {
+                width: 120px;
+                height: 120px;
+                font-size: 1.8rem;
+            }
+
+            .result-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>Educação Digital</h1>
+            <p>Avaliação sobre Desigualdades e Inclusão Digital</p>
+        </div>
+
+        <div class="content">
+            <!-- Identification Form -->
+            <div class="identification-form active" id="identificationForm">
+                <h2 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Identificação do Aluno</h2>
+                <p style="color: #64748b; margin-bottom: 1.5rem;">Por favor, preencha seus dados para continuar com a
+                    avaliação</p>
+
+                <div class="form-group">
+                    <label for="fullName">Nome Completo *</label>
+                    <input type="text" id="fullName" placeholder="Ex: João Silva Santos">
+                    <div class="error-message" id="fullNameError"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="studentClass">Turma *</label>
+                    <input type="text" id="studentClass" placeholder="Ex: 8º A, 9º B, 1º EM">
+                    <div class="error-message" id="studentClassError"></div>
+                </div>
+
+                <div class="info-box">
+                    ℹ️ Seus dados serão utilizados apenas para registrar sua participação nesta avaliação.
+                </div>
+
+                <button onclick="handleStartQuiz()">Começar Avaliação</button>
+            </div>
+
+            <!-- Quiz Screen -->
+            <div class="quiz-screen" id="quizScreen">
+                <div class="student-info" id="studentInfo"></div>
+
+                <div class="progress-container">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+
+                <div class="question-info" id="questionNumber"></div>
+                <div class="question-text" id="questionText"></div>
+
+                <div class="options" id="optionsContainer"></div>
+
+                <div class="feedback" id="feedback"></div>
+
+                <div class="controls">
+                    <button id="nextBtn" onclick="handleNext()">Verificar Resposta</button>
+                </div>
+            </div>
+
+            <!-- Result Screen -->
+            <div class="result-screen" id="resultScreen">
+                <h2 style="margin-bottom: 1rem; font-size: 1.3rem;">Resultado Final</h2>
+                <p id="resultStudentInfo" style="color: #64748b; margin-bottom: 1.5rem;"></p>
+
+                <div class="score-circle">
+                    <span id="finalScore">0</span>
+                    <span class="score-label">de 20</span>
+                </div>
+
+                <div class="result-percentage" id="resultPercentage"></div>
+                <div class="result-message" id="resultMessage"></div>
+
+                <div class="result-buttons">
+                    <button onclick="handleRestart()">Refazer Quiz</button>
+                    <button class="secondary" onclick="handleExit()">Voltar ao Início</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                q: "De acordo com o texto, qual é a principal origem da desigualdade digital no Brasil?",
+                options: [
+                    "A falta de interesse das pessoas em usar tecnologia",
+                    "A escassez de recursos no Japão do pós-guerra",
+                    "As diferenças de renda, escolaridade, raça, gênero e condição de atividade",
+                    "A proibição do governo de usar computadores"
+                ],
+                correct: 2
+            },
+            {
+                q: "Segundo o Censo Demográfico 2022, quantos domicílios brasileiros não têm acesso à internet?",
+                options: [
+                    "Aproximadamente 5 milhões",
+                    "Aproximadamente 14,5 milhões",
+                    "Aproximadamente 50 milhões",
+                    "Aproximadamente 90 milhões"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual é o percentual de acesso a telefone celular entre as classes D e E, conforme a tabela apresentada?",
+                options: [
+                    "100%",
+                    "94%",
+                    "88%",
+                    "67%"
+                ],
+                correct: 2
+            },
+            {
+                q: "Qual dispositivo tem a menor taxa de acesso nas classes D e E?",
+                options: [
+                    "Telefone celular",
+                    "Notebook",
+                    "Computador de mesa",
+                    "Receptor de internet"
+                ],
+                correct: 2
+            },
+            {
+                q: "De acordo com o texto, qual é a relação entre inclusão digital e desigualdade social?",
+                options: [
+                    "Não existe relação entre elas",
+                    "A inclusão digital elimina completamente a desigualdade social",
+                    "A desigualdade digital reflete e aprofunda as desigualdades sociais existentes",
+                    "A inclusão digital é independente das condições sociais"
+                ],
+                correct: 2
+            },
+            {
+                q: "O que significa o termo 'Desinformação' conforme apresentado no livro?",
+                options: [
+                    "Falta de acesso à internet",
+                    "Qualquer conteúdo falso, impreciso ou tendencioso criado intencionalmente ou não",
+                    "Uso excessivo de redes sociais",
+                    "Impossibilidade de usar computadores"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual foi a Lei aprovada em 2023 relacionada à Educação Digital?",
+                options: [
+                    "Lei n. 12.345 de Tecnologia",
+                    "Lei n. 14.533 - Política Nacional de Educação Digital (Pned)",
+                    "Lei n. 15.000 de Inclusão Digital",
+                    "Lei n. 13.999 de Educação Básica"
+                ],
+                correct: 1
+            },
+            {
+                q: "O projeto 'Aprendiizes - Digital' oferece cursos de:",
+                options: [
+                    "Inglês e Matemática",
+                    "Programação e Robótica",
+                    "Artes e Música",
+                    "Educação Física e Esportes"
+                ],
+                correct: 1
+            },
+            {
+                q: "Em qual contexto foi iniciado o projeto 'Conectividade' da Unicef?",
+                options: [
+                    "Apenas em São Paulo",
+                    "Apenas no Rio de Janeiro",
+                    "Em comunidades indígenas e quilombolas",
+                    "Em todas as capitais do Brasil"
+                ],
+                correct: 2
+            },
+            {
+                q: "O projeto GRAÇA (GaRotAs em Computação e Empreendedorismo) foi desenvolvido por:",
+                options: [
+                    "Professores do Ensino Médio",
+                    "Graduandas da Universidade de São Paulo",
+                    "Empresas de tecnologia",
+                    "Órgãos do governo federal"
+                ],
+                correct: 1
+            },
+            {
+                q: "Quantos eixos compõem a Educação Digital Escolar segundo a Política Nacional de Educação Digital?",
+                options: [
+                    "3 eixos",
+                    "4 eixos",
+                    "5 eixos",
+                    "6 eixos"
+                ],
+                correct: 2
+            },
+            {
+                q: "Qual dos seguintes NÃO é um dos eixos da Educação Digital Escolar?",
+                options: [
+                    "Mundo Digital",
+                    "Pensamento Computacional",
+                    "Educação Financeira",
+                    "Direitos Digitais"
+                ],
+                correct: 2
+            },
+            {
+                q: "De acordo com o texto, qual é o objetivo principal da Educação Digital?",
+                options: [
+                    "Aumentar o uso de redes sociais",
+                    "Preparar para o uso adequado e eficiente das ferramentas digitais",
+                    "Substituir completamente o ensino presencial",
+                    "Reduzir o acesso à internet"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual percentual de notebooks está presente nas classes D e E, conforme a tabela?",
+                options: [
+                    "72%",
+                    "29%",
+                    "6%",
+                    "94%"
+                ],
+                correct: 2
+            },
+            {
+                q: "O que a Política Nacional de Educação Digital (Pned) propõe estudar nas escolas?",
+                options: [
+                    "Apenas programação avançada",
+                    "O funcionamento da tecnologia, plataformas, algoritmos e responsabilidade ética",
+                    "Exclusivamente redes sociais",
+                    "Apenas uso de computadores antigos"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual é a percentagem de acesso a receptor de internet na classe A?",
+                options: [
+                    "67%",
+                    "91%",
+                    "98%",
+                    "100%"
+                ],
+                correct: 2
+            },
+            {
+                q: "De acordo com o texto, qual é a importância de inserir educação digital nos currículos escolares?",
+                options: [
+                    "Para que os alunos usem mais redes sociais",
+                    "Para ensinar as pessoas sobre funcionamento da tecnologia e comportamento ético digital",
+                    "Para eliminar completamente o uso de papel",
+                    "Para substituir todas as outras disciplinas"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual é a principal diferença entre as classes A e D/E em relação ao acesso a computador de mesa?",
+                options: [
+                    "Classe A tem 85% e Classes D/E têm 2%",
+                    "Classe A tem 94% e Classes D/E têm 6%",
+                    "Classe A tem 100% e Classes D/E têm 67%",
+                    "Não há diferença significativa"
+                ],
+                correct: 0
+            },
+            {
+                q: "O que significa 'Tecnologia Assistiva' no contexto da Educação Digital?",
+                options: [
+                    "Tecnologia para assistir aulas",
+                    "Tecnologia que ajuda pessoas com deficiência a acessar recursos digitais",
+                    "Tecnologia para assistência técnica",
+                    "Tecnologia para monitorar alunos"
+                ],
+                correct: 1
+            },
+            {
+                q: "Qual é o foco principal do eixo 'Mundo Digital' da Educação Digital Escolar?",
+                options: [
+                    "Ensinar apenas programação",
+                    "Compreender os elementos que integram a Educação Digital e as competências digitais",
+                    "Usar apenas redes sociais",
+                    "Proibir o uso de tecnologia"
+                ],
+                correct: 1
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let selectedOption = null;
+        let answered = false;
+        let studentName = '';
+        let studentClass = '';
+
+        function handleStartQuiz() {
+            const fullName = document.getElementById('fullName').value.trim();
+            const classValue = document.getElementById('studentClass').value.trim();
+
+            let isValid = true;
+
+            // Validate full name
+            if (!fullName) {
+                showError('fullNameError', 'Nome completo é obrigatório');
+                document.getElementById('fullName').classList.add('error');
+                isValid = false;
+            } else if (fullName.split(' ').length < 2) {
+                showError('fullNameError', 'Por favor, insira seu nome completo');
+                document.getElementById('fullName').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('fullName').classList.remove('error');
+                document.getElementById('fullNameError').classList.remove('show');
+            }
+
+            // Validate class
+            if (!classValue) {
+                showError('studentClassError', 'Turma é obrigatória');
+                document.getElementById('studentClass').classList.add('error');
+                isValid = false;
+            } else {
+                document.getElementById('studentClass').classList.remove('error');
+                document.getElementById('studentClassError').classList.remove('show');
+            }
+
+            if (isValid) {
+                studentName = fullName;
+                studentClass = classValue;
+                startQuiz();
+            }
+        }
+
+        function showError(elementId, message) {
+            const errorElement = document.getElementById(elementId);
+            errorElement.textContent = message;
+            errorElement.classList.add('show');
+        }
+
+        function startQuiz() {
+            document.getElementById('identificationForm').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const q = questions[currentQuestionIndex];
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+
+            document.getElementById('questionNumber').textContent = `Questão ${currentQuestionIndex + 1} de ${questions.length}`;
+            document.getElementById('questionText').textContent = q.q;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('studentInfo').textContent = `${studentName} • Turma: ${studentClass}`;
+
+            const optionsContainer = document.getElementById('optionsContainer');
+            optionsContainer.innerHTML = '';
+
+            q.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'option';
+                optionDiv.innerHTML = `
+                <span class="option-letter">${String.fromCharCode(65 + index)}.</span>
+                <span class="option-text">${option}</span>
+            `;
+                optionDiv.onclick = () => selectOption(index);
+                optionsContainer.appendChild(optionDiv);
+            });
+
+            document.getElementById('nextBtn').textContent = 'Verificar Resposta';
+            document.getElementById('feedback').classList.remove('show');
+            answered = false;
+            selectedOption = null;
+        }
+
+        function selectOption(index) {
+            if (answered) return;
+
+            selectedOption = index;
+            const options = document.querySelectorAll('.option');
+            options.forEach((opt, i) => {
+                opt.classList.toggle('selected', i === index);
+            });
+            document.getElementById('nextBtn').disabled = false;
+        }
+
+        function handleNext() {
+            if (!answered) {
+                checkAnswer();
+            } else {
+                currentQuestionIndex++;
+                if (currentQuestionIndex < questions.length) {
+                    loadQuestion();
+                } else {
+                    showResults();
+                }
+            }
+        }
+
+        function checkAnswer() {
+            if (selectedOption === null) return;
+
+            answered = true;
+            const q = questions[currentQuestionIndex];
+            const options = document.querySelectorAll('.option');
+
+            const feedbackDiv = document.getElementById('feedback');
+
+            if (selectedOption === q.correct) {
+                score++;
+                options[selectedOption].classList.add('correct');
+                feedbackDiv.textContent = '✓ Correto! Muito bem.';
+                feedbackDiv.classList.add('correct');
+            } else {
+                options[selectedOption].classList.add('wrong');
+                options[q.correct].classList.add('correct');
+                feedbackDiv.textContent = `✗ Incorreto. A resposta certa é: ${q.options[q.correct]}`;
+                feedbackDiv.classList.add('incorrect');
+            }
+
+            feedbackDiv.classList.add('show');
+            document.getElementById('nextBtn').textContent = currentQuestionIndex === questions.length - 1 ? 'Ver Resultado' : 'Próxima Questão';
+            options.forEach(opt => opt.classList.add('disabled'));
+        }
+
+        function showResults() {
+            document.getElementById('quizScreen').classList.remove('active');
+            document.getElementById('resultScreen').classList.add('active');
+
+            const percent = (score / questions.length) * 100;
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('resultPercentage').textContent = percent.toFixed(0) + '%';
+            document.getElementById('resultStudentInfo').textContent = `${studentName} • Turma: ${studentClass}`;
+
+            let message = '';
+            if (percent === 100) {
+                message = 'Perfeito! Você domina completamente o conteúdo de Educação Digital.';
+            } else if (percent >= 70) {
+                message = 'Muito bom! Você tem um excelente conhecimento sobre Educação Digital.';
+            } else if (percent >= 50) {
+                message = 'Bom trabalho! Mas ainda há pontos para revisar sobre o tema.';
+            } else {
+                message = 'Recomendamos revisar o material e tentar novamente.';
+            }
+
+            document.getElementById('resultMessage').textContent = message;
+        }
+
+        function handleRestart() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOption = null;
+            answered = false;
+
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('quizScreen').classList.add('active');
+            loadQuestion();
+        }
+
+        function handleExit() {
+            currentQuestionIndex = 0;
+            score = 0;
+            selectedOption = null;
+            answered = false;
+            studentName = '';
+            studentClass = '';
+
+            document.getElementById('resultScreen').classList.remove('active');
+            document.getElementById('identificationForm').classList.add('active');
+            document.getElementById('fullName').value = '';
+            document.getElementById('studentClass').value = '';
+        }
+    </script>
+
+</body>
+
+</html>
